@@ -1,0 +1,46 @@
+/* Botones compartidos */
+  button.btn { border: 0; font-family: inherit; background: #f2d36b; color: #1d1f33; font-weight: 700; font-size: 14px; padding: 10px 16px; border-radius: 999px; cursor: pointer; }
+  button.btn.sec { background: rgba(255,255,255,.14); color: #fff; }
+  button.btn.sm { padding: 7px 12px; font-size: 13px; }
+  button.btn:disabled { opacity: .5; }
+
+/* Visor del sobre y la carta */
+  .sv { position: fixed; inset: 0; z-index: 50; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 40%, #2a2f4a 0%, #11131f 70%); font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    --w: min(66vw, 320px, calc((100dvh - 200px) / 2.2)); --pw: calc(var(--w) * 1.2); --ph: calc(var(--pw) * 1.7925); --packimg: url(../img/sobre.webp); }
+  .scene { perspective: 1100px; }
+  .float { will-change: transform; }
+  .card { position: relative; width: var(--w); aspect-ratio: 63 / 88; transform-style: preserve-3d; cursor: grab; will-change: transform; }
+  .card.dragging { cursor: grabbing; }
+  .face { position: absolute; inset: 0; border-radius: 5% / 3.6%; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: #222 center / cover no-repeat; box-shadow: 0 20px 40px rgba(0,0,0,.5); }
+  .back { transform: rotateY(180deg); }
+  .shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.12) 46%, rgba(255,255,255,.34) 50%, rgba(255,255,255,.12) 54%, transparent 62%); background-size: 300% 100%; background-position: var(--hp, 0%) 0; opacity: var(--hi, .4); }
+  .packwrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 5; pointer-events: none; }
+  .pack { position: relative; width: var(--pw); height: var(--ph); filter: drop-shadow(0 20px 30px rgba(0,0,0,.55)); }
+  .strip, .pbody { position: absolute; left: 0; right: 0; background: var(--packimg) no-repeat; background-size: var(--pw) var(--ph); }
+  .strip { top: 0; height: calc(var(--ph) * .077); z-index: 3; cursor: grab; pointer-events: auto; touch-action: none; background-position: top center; }
+  .strip::before { content: "\203A \203A \203A"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff3d6; font-weight: 800; font-size: calc(var(--w) * .07); letter-spacing: .5em; opacity: .9; text-shadow: 0 1px 4px rgba(0,0,0,.6); animation: nudge 1.2s ease-in-out infinite; }
+  .pbody { top: calc(var(--ph) * .077); bottom: 0; z-index: 2; background-position: bottom center; }
+  .giftmsg, .rotatehint { position: fixed; top: calc(62px + env(safe-area-inset-top, 0px)); left: 0; right: 0; text-align: center; pointer-events: none; transition: opacity .5s; }
+  .giftmsg { padding: 0 16px; color: #fff3d6; font-weight: 800; font-size: clamp(18px, 5.2vw, 28px); text-shadow: 0 2px 12px rgba(255,80,60,.55), 0 2px 6px rgba(0,0,0,.5); z-index: 6; animation: glow 2.4s ease-in-out infinite; }
+  .rotatehint { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; font-size: 14px; opacity: 0; z-index: 4; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  .rotico { animation: spin 3s linear infinite; }
+  .packhint { position: fixed; bottom: calc(40px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; text-align: center; color: #cfd3ee; font-size: 15px; z-index: 6; transition: opacity .4s; pointer-events: none; padding: 0 16px; }
+  .controls { position: fixed; left: 0; right: 0; bottom: calc(32px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 0 12px; transition: opacity .4s; }
+  .tb { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; display: flex; gap: 8px; z-index: 20; }
+  .sv.closed .controls { opacity: 0; pointer-events: none; }
+  .sv:not(.closed) .packhint, .sv:not(.closed) .giftmsg, .sv.opening .giftmsg { opacity: 0; }
+  .sv.showrot .rotatehint { opacity: 1; }
+  .glow { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 3); aspect-ratio: 1; margin: calc(var(--w) * -1.5) 0 0 calc(var(--w) * -1.5); border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255,244,214,.95) 0%, rgba(255,196,96,.55) 22%, rgba(255,100,70,.22) 45%, transparent 68%); }
+  .glow::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(255,235,180,.5) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 5%, transparent 62%); mask: radial-gradient(circle, #000 5%, transparent 62%); animation: spin 14s linear infinite; }
+  .sv.glow-on .glow { animation: burst 1.8s ease-out forwards, breathe 3s ease-in-out 1.8s infinite; }
+  .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+  .sv.flash-on .flash { animation: flash .6s ease-out; }
+  @keyframes burst { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1.15); } 100% { opacity: .4; transform: scale(1); } }
+  @keyframes breathe { 0%, 100% { opacity: .4; } 50% { opacity: .65; } }
+  @keyframes flash { 0% { opacity: 0; } 20% { opacity: .5; } 100% { opacity: 0; } }
+  @keyframes nudge { 50% { transform: translateX(12px); } }
+  @keyframes glow { 50% { text-shadow: 0 2px 22px rgba(255,200,120,.9), 0 2px 6px rgba(0,0,0,.5); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tbr { left: auto; right: 12px; }
