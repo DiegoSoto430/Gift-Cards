@@ -121,7 +121,10 @@ app.get('/api/public/:token/:side(front|back)', async (req, res) => {
 // ---------- Páginas ----------
 app.get('/healthz', (req, res) => res.send('ok'));
 app.get('/c/:token', (req, res) => res.sendFile(path.join(pub, 'cliente.html')));   // enlace del cliente
-app.use(express.static(pub, { index: 'index.html', maxAge: '1h' }));                // "/" = panel de trabajo
+app.use(express.static(pub, {
+  index: 'index.html', maxAge: 0,
+  setHeaders: (res, f) => { if (f.endsWith('.webp')) res.set('Cache-Control', 'public, max-age=86400'); },
+}));                // "/" = panel de trabajo
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Cada imagen debe pesar máximo 15 MB' : 'Error al subir archivos' });

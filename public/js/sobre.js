@@ -16,12 +16,13 @@
 </div>
 <div class="packhint">Desliza sobre la parte de arriba del sobre para abrirlo</div>
 <div class="controls">
-  <button class="btn dl" type="button" data-face="front">Descargar frente</button>
-  <button class="btn dl" type="button" data-face="back">Descargar reverso</button>
+  <button class="btn dl" id="dl" type="button">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+    <span>Descarga tu tarjeta</span>
+  </button>
 </div>
 <div class="flash"></div>
-<div class="tb" id="tbl"></div>
-<div class="tb tbr"><button class="btn sec sm" id="snd" type="button" aria-label="Sonido">🔊</button></div>`;
+<div class="tb" id="tbl"></div>`;
 
   function mount(opts) {
     const root = document.createElement('div');
@@ -129,7 +130,6 @@
       o.connect(g); g.connect(c.destination); o.start(s); o.stop(s + 1.5);
     });
   }
-  $('snd').addEventListener('click', () => { muted = !muted; $('snd').textContent = muted ? '🔇' : '🔊'; });
 
   // ---------- Apertura del sobre ----------
   function setTear(p) {
@@ -158,6 +158,7 @@
   strip.addEventListener('pointerup', endTear);
   strip.addEventListener('pointercancel', endTear);
 
+  const fit = () => Math.max(1, Math.min(1.3, innerWidth * 0.9 / W(), (innerHeight - 260) / (W() * 1.4)));
   async function openPack(p) {
     busy = true;
     body.classList.add('opening');
@@ -176,10 +177,11 @@
     setTimeout(() => body.classList.remove('flash-on'), 700);
     pbody.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${w * 0.4}px)`, opacity: 0 }],
       { duration: 600, easing: 'ease-in', fill: 'forwards' });
-    await scene.animate([{ transform: `translateY(${-rise}px)` }, { transform: 'translateY(0)' }],
+    const big = fit();
+    await scene.animate([{ transform: `translateY(${-rise}px) scale(1)` }, { transform: `translateY(0px) scale(${big})` }],
       { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished;
     scene.getAnimations().forEach(a => a.cancel());
-    scene.style.transform = '';
+    scene.style.transform = `scale(${big})`;
     wrap.style.display = 'none';
     opened = true; busy = false;
     body.classList.remove('closed');
@@ -209,22 +211,28 @@
       return (files[side] = new File([blob], `${slug(opts.name)}-${label[side]}.${ext}`, { type: blob.type }));
     }
     const touch = matchMedia('(pointer: coarse)').matches;
-    async function download(side) {
+    const save = file => {
+      const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+      root.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    async function downloadAll() {
       try {
-        const file = files[side] || await load(side);
-        if (touch && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
-        const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name;
-        root.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        // Si ya est\u00e1n precargadas se llama a compartir sin esperar (los celulares lo exigen dentro del toque).
+        const list = (files.front && files.back) ? [files.front, files.back] : await Promise.all([load('front'), load('back')]);
+        if (touch && navigator.canShare && navigator.canShare({ files: list })) { await navigator.share({ files: list }); return; }
+        for (const f of list) { save(f); await new Promise(r => setTimeout(r, 500)); }
       } catch (e) { /* cancelado por el usuario */ }
     }
-    root.querySelectorAll('.dl').forEach(b => b.addEventListener('click', () => download(b.dataset.face)));
+    $('dl').addEventListener('click', downloadAll);
     load('front').catch(() => {}); load('back').catch(() => {});   // precarga, para que compartir responda al instante
 
     resetPack();
+    const onResize = () => { if (opened) scene.style.transform = `scale(${fit()})`; };
+    addEventListener('resize', onResize);
     return {
       root, toolbar: $('tbl'), reset: resetPack,
-      destroy() { alive = false; root.remove(); try { actx && actx.close(); } catch (e) {} }
+      destroy() { alive = false; removeEventListener('resize', onResize); root.remove(); try { actx && actx.close(); } catch (e) {} }
     };
   }
   window.Sobre = { mount };

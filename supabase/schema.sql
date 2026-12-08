@@ -17,3 +17,7 @@ alter table public.designs enable row level security;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('cards', 'cards', false, 15728640, array['image/png', 'image/jpeg', 'image/webp'])
 on conflict (id) do nothing;
+
+-- Permisos para la llave service_role (Supabase ya no los da solos en tablas nuevas)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.designs to service_role;
